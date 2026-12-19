@@ -1,6 +1,8 @@
 # l3_projet_grenoble — Apprendre le C#
 
-Site web interactif d'apprentissage du langage **C# (.NET)**, conçu pour être hébergé directement sur **GitHub Pages**.
+Site web interactif d'apprentissage du langage **C# (.NET)**, hébergé sur **GitHub Pages**.
+
+🌐 **Site en ligne :** https://program132.github.io/l3_projet_grenoble/
 
 ## Fonctionnalités
 
