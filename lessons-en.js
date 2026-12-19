@@ -74,7 +74,7 @@ double ratio = 3.14159;
 decimal price = 19.99m;      // Exact decimal precision (money)
 bool isActive = true;
 char letter = 'C';
-string city = "Grenoble";
+string city = "Paris";
 
 var total = 0;               // Inferred as int
 const double TaxRate = 0.20; // Compile-time constant`
@@ -266,7 +266,7 @@ string grade = score switch
     Console.WriteLine($"Step {i}");
 }
 
-string[] cities = ["Grenoble", "Lyon", "Annecy"];
+string[] cities = ["Paris", "London", "Tokyo"];
 foreach (string city in cities)
 {
     Console.WriteLine(city);
@@ -1154,7 +1154,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
             file: "Program.cs",
             content: `// appsettings.json:
 // "ConnectionStrings": {
-//   "Default": "Host=localhost;Port=5432;Database=l3_app;Username=postgres;Password=secret"
+//   "Default": "Host=localhost;Port=5432;Database=my_app;Username=postgres;Password=secret"
 // }
 
 var connStr = builder.Configuration.GetConnectionString("Default");
@@ -1251,7 +1251,7 @@ var page = await db.Students
           code: {
             file: "Crud.cs",
             content: `// Create
-db.Students.Add(new Student { Name = "Camille", Email = "c@uga.fr", DepartmentId = 1 });
+db.Students.Add(new Student { Name = "Camille", Email = "camille@example.com", DepartmentId = 1 });
 await db.SaveChangesAsync();
 
 // Standard Update
@@ -1382,7 +1382,7 @@ var results = await db.Students
           code: {
             file: "Terminal",
             content: `dotnet user-secrets init
-dotnet user-secrets set "ConnectionStrings:Default" "Host=localhost;Database=l3_app;Username=postgres;Password=my_password"`
+dotnet user-secrets set "ConnectionStrings:Default" "Host=localhost;Database=my_app;Username=postgres;Password=my_password"`
           }
         }
       ]
