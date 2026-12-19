@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>C# Studio — Apprendre le C# pas à pas</title>
+  <meta name="description" content="Cours interactif, exemples commentés, quiz et défis pour apprendre le langage C# et l'écosystème .NET." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="menuToggle" class="icon-btn mobile-only" aria-label="Ouvrir le menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+      <a href="#accueil" class="brand" id="brandHome">
+        <span class="brand-badge">C#</span>
+        <span class="brand-text">
+          <strong>Apprendre le C#</strong>
+          <small>Guide interactif .NET</small>
+        </span>
+      </a>
+    </div>
+
+    <div class="topbar-center">
+      <div class="search-box">
+        <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input id="searchInput" type="search" placeholder="Rechercher un concept (ex: LINQ, classe, async, boucle)..." autocomplete="off" />
+        <div id="searchResults" class="search-results hidden" role="listbox"></div>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <button id="cheatsheetBtn" class="nav-pill" type="button">
+        <span>Aide-mémoire</span>
+      </button>
+      <div class="progress-chip" title="Votre progression globale">
+        <div class="progress-ring-text">
+          <span id="progressPercent">0%</span>
+        </div>
+        <div class="progress-bar-mini">
+          <div id="progressBarFill" class="progress-bar-mini-fill" style="width: 0%"></div>
+        </div>
+      </div>
+      <button id="themeToggle" class="icon-btn" aria-label="Changer de thème" title="Thème clair / sombre">
+        <svg id="iconSun" class="hidden" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="5"></circle>
+          <line x1="12" y1="1" x2="12" y2="3"></line>
+          <line x1="12" y1="21" x2="12" y2="23"></line>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+          <line x1="1" y1="12" x2="3" y2="12"></line>
+          <line x1="21" y1="12" x2="23" y2="12"></line>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        </svg>
+        <svg id="iconMoon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="sidebar" aria-label="Plan du cours">
+      <div class="sidebar-header">
+        <h2>Parcours C#</h2>
+        <span id="completedCount" class="badge-muted">0 / 6</span>
+      </div>
+      <nav id="moduleNav" class="module-nav"></nav>
+
+      <div class="sidebar-footer">
+        <button id="resetProgressBtn" class="text-btn" type="button">Réinitialiser la progression</button>
+      </div>
+    </aside>
+
+    <div id="sidebarOverlay" class="sidebar-overlay hidden"></div>
+
+    <!-- Main Content -->
+    <main id="mainContent" class="main-content" tabindex="-1">
+      <!-- Dynamic view rendered by app.js -->
+    </main>
+  </div>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <p>Projet <strong>l3_projet_grenoble</strong> — Cours interactif pour apprendre le langage C# (.NET).</p>
+  </footer>
+
+  <script src="lessons.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
