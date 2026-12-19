@@ -1,8 +1,8 @@
-# l3_projet_grenoble — Apprendre le C# / Learn C#
+# Apprendre le C# / Learn C#
 
 Site web minimaliste et bilingue (**FR / EN**) composé de **28 leçons** couvrant le langage **C# (.NET)**, **Blazor Server** ainsi que **PostgreSQL & Entity Framework Core**.
 
-- **Site en ligne :** https://program132.github.io/l3_projet_grenoble/
+- **Site en ligne :** https://program132.github.io/csharp_learner/
 
 ## Fichiers
 
