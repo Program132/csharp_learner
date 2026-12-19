@@ -16,7 +16,9 @@ window.CSHARP_CONTENT.en = {
     { id: "basics", label: "1. Fundamentals" },
     { id: "flow", label: "2. Control Flow, Methods & Data" },
     { id: "oop", label: "3. Object-Oriented Programming" },
-    { id: "modern", label: "4. Modern C# & .NET" }
+    { id: "modern", label: "4. Modern C# & .NET" },
+    { id: "blazor", label: "5. Blazor Server" },
+    { id: "efcore-postgres", label: "6. PostgreSQL & Entity Framework" }
   ],
   lessons: [
     {
@@ -847,6 +849,540 @@ public sealed class GreetingService(IClock clock)
         Assert.Equal("Hello Alice", service.Greet("Alice"));
     }
 }`
+          }
+        }
+      ]
+    },
+    {
+      id: "blazor-intro",
+      category: "blazor",
+      title: "Introduction to Blazor Server & Razor",
+      summary: "SignalR architecture, .razor components, and InteractiveServer rendering.",
+      sections: [
+        {
+          heading: "How Blazor Server Works",
+          paragraphs: [
+            "Blazor lets you build interactive web UIs in C# instead of JavaScript. With Blazor Server (InteractiveServer in .NET 8+), C# runs on the server and pushes minimal DOM diffs to the browser in real time over a SignalR WebSocket connection.",
+            "Every user interaction sends a small binary message to the server, which recalculates only the changed HTML fragment."
+          ],
+          code: {
+            file: "Terminal",
+            content: `dotnet new blazor -n MyBlazorApp --interactivity Server
+cd MyBlazorApp
+dotnet watch`
+          }
+        },
+        {
+          heading: "Your First Razor Component (.razor)",
+          paragraphs: [
+            "A .razor file combines HTML markup, Razor directives (@page, @rendermode), and a @code block holding the component's C# state and methods."
+          ],
+          code: {
+            file: "Counter.razor",
+            content: `@page "/counter"
+@rendermode InteractiveServer
+
+<h1>Count: @count</h1>
+<button @onclick="Increment">+1</button>
+
+@code {
+    private int count = 0;
+
+    private void Increment()
+    {
+        count++;
+    }
+}`
+          }
+        }
+      ]
+    },
+    {
+      id: "blazor-binding-events",
+      category: "blazor",
+      title: "Data Binding, Events & Parameters",
+      summary: "Two-way @bind, [Parameter], and parent-child EventCallback communication.",
+      sections: [
+        {
+          heading: "Two-Way Data Binding (@bind)",
+          paragraphs: [
+            "The @bind directive keeps an HTML input synchronized with a C# field. Add @bind:event=\"oninput\" to update on every keystroke instead of waiting for blur."
+          ],
+          code: {
+            file: "Search.razor",
+            content: `@rendermode InteractiveServer
+
+<input @bind="query" @bind:event="oninput" placeholder="Search..." />
+<p>You typed: @query</p>
+
+@code {
+    private string query = "";
+}`
+          }
+        },
+        {
+          heading: "Parameters and EventCallback<T>",
+          paragraphs: [
+            "Parent components pass data down via [Parameter], while child components notify parents via EventCallback<T>. Use RenderFragment to accept nested HTML content."
+          ],
+          code: {
+            file: "ProductCard.razor",
+            content: `<div class="card">
+    <h3>@Name</h3>
+    <button @onclick="() => OnDelete.InvokeAsync(Id)">Delete</button>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public int Id { get; set; }
+    [Parameter, EditorRequired] public string Name { get; set; } = "";
+    [Parameter] public EventCallback<int> OnDelete { get; set; }
+}`
+          }
+        }
+      ]
+    },
+    {
+      id: "blazor-lifecycle-routing",
+      category: "blazor",
+      title: "Lifecycle, Routing & Layouts",
+      summary: "Typed routes, OnInitializedAsync, NavigationManager, and shared layouts.",
+      sections: [
+        {
+          heading: "Routing and Async Lifecycle",
+          paragraphs: [
+            "Route parameters are strongly typed right inside @page (e.g. {Id:int}). Use OnInitializedAsync for initial data loading and OnParametersSetAsync when route parameters update."
+          ],
+          code: {
+            file: "CourseDetail.razor",
+            content: `@page "/courses/{Id:int}"
+@rendermode InteractiveServer
+@inject NavigationManager Nav
+
+@if (title is null)
+{
+    <p>Loading...</p>
+}
+else
+{
+    <h1>@title</h1>
+    <button @onclick='() => Nav.NavigateTo("/courses")'>Back</button>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+    private string? title;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await Task.Delay(100);
+        title = $"Course #{Id}";
+    }
+}`
+          }
+        },
+        {
+          heading: "Layouts and NavLink",
+          paragraphs: [
+            "A layout inherits from LayoutComponentBase and renders the active page at @Body. NavLink automatically toggles the active CSS class when the current URL matches."
+          ],
+          code: {
+            file: "MainLayout.razor",
+            content: `@inherits LayoutComponentBase
+
+<nav>
+    <NavLink href="/" Match="NavLinkMatch.All">Home</NavLink>
+    <NavLink href="/counter">Counter</NavLink>
+</nav>
+
+<main>
+    @Body
+</main>`
+          }
+        }
+      ]
+    },
+    {
+      id: "blazor-forms-validation",
+      category: "blazor",
+      title: "Forms & Validation (EditForm)",
+      summary: "EditForm, DataAnnotationsValidator, InputText, and validated submissions.",
+      sections: [
+        {
+          heading: "Model with Data Annotations",
+          paragraphs: [
+            "Attributes from System.ComponentModel.DataAnnotations define validation rules directly on your C# model so both the Blazor UI and server logic share the same rules."
+          ],
+          code: {
+            file: "StudentForm.cs",
+            content: `using System.ComponentModel.DataAnnotations;
+
+public class StudentForm
+{
+    [Required(ErrorMessage = "Name is required.")]
+    [StringLength(60, MinimumLength = 2)]
+    public string Name { get; set; } = "";
+
+    [Required, EmailAddress(ErrorMessage = "Invalid email address.")]
+    public string Email { get; set; } = "";
+}`
+          }
+        },
+        {
+          heading: "EditForm Component",
+          paragraphs: [
+            "OnValidSubmit only runs when every validation rule passes. ValidationMessage displays field-specific errors."
+          ],
+          code: {
+            file: "Register.razor",
+            content: `@page "/register"
+@rendermode InteractiveServer
+
+<EditForm Model="form" OnValidSubmit="SaveAsync">
+    <DataAnnotationsValidator />
+
+    <label>Name</label>
+    <InputText @bind-Value="form.Name" />
+    <ValidationMessage For="() => form.Name" />
+
+    <label>Email</label>
+    <InputText @bind-Value="form.Email" />
+    <ValidationMessage For="() => form.Email" />
+
+    <button type="submit">Submit</button>
+</EditForm>
+
+@code {
+    private StudentForm form = new();
+
+    private async Task SaveAsync()
+    {
+        await Task.CompletedTask;
+    }
+}`
+          }
+        }
+      ]
+    },
+    {
+      id: "blazor-di-state",
+      category: "blazor",
+      title: "Dependency Injection & State (SignalR)",
+      summary: "Scoped vs Singleton lifetimes in Blazor Server and reactive state containers.",
+      sections: [
+        {
+          heading: "Service Lifetimes in Blazor Server",
+          paragraphs: [
+            "Key Blazor Server detail: a Scoped service lives for the entire duration of the user's SignalR circuit (browser tab), not a single HTTP request. A Singleton service is shared across every connected user."
+          ],
+          code: {
+            file: "Program.cs",
+            content: `var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddRazorComponents()
+    .AddInteractiveServerComponents();
+
+// One cart per user tab / SignalR circuit
+builder.Services.AddScoped<CartState>();
+
+// Shared global cache across all users
+builder.Services.AddSingleton<CatalogCache>();`
+          }
+        },
+        {
+          heading: "Sharing Reactive State Across Components",
+          paragraphs: [
+            "A Scoped service exposing an OnChange event lets multiple components (such as a header badge and a product page) re-render together via StateHasChanged() while unsubscribing in Dispose()."
+          ],
+          code: {
+            file: "CartState.cs",
+            content: `public sealed class CartState
+{
+    public int ItemCount { get; private set; }
+    public event Action? OnChange;
+
+    public void AddItem()
+    {
+        ItemCount++;
+        OnChange?.Invoke();
+    }
+}`
+          }
+        }
+      ]
+    },
+    {
+      id: "ef-postgres-setup",
+      category: "efcore-postgres",
+      title: "Setting Up EF Core with PostgreSQL (Npgsql)",
+      summary: "NuGet packages, DbContext, connection string, and Program.cs setup.",
+      sections: [
+        {
+          heading: "Install the PostgreSQL Provider",
+          paragraphs: [
+            "Entity Framework Core (EF Core) is .NET's official ORM. To talk to PostgreSQL, install the Npgsql.EntityFrameworkCore.PostgreSQL provider."
+          ],
+          code: {
+            file: "Terminal",
+            content: `dotnet add package Npgsql.EntityFrameworkCore.PostgreSQL
+dotnet add package Microsoft.EntityFrameworkCore.Design
+dotnet tool install --global dotnet-ef`
+          }
+        },
+        {
+          heading: "DbContext Definition",
+          paragraphs: [
+            "Your DbContext represents a session with PostgreSQL and exposes tables as DbSet<T> properties."
+          ],
+          code: {
+            file: "AppDbContext.cs",
+            content: `using Microsoft.EntityFrameworkCore;
+
+public class AppDbContext(DbContextOptions<AppDbContext> options)
+    : DbContext(options)
+{
+    public DbSet<Course> Courses => Set<Course>();
+    public DbSet<Student> Students => Set<Student>();
+}`
+          }
+        },
+        {
+          heading: "PostgreSQL Connection String",
+          paragraphs: [
+            "In Program.cs, register AddDbContextFactory when using Blazor Server so each component operation gets a fresh, short-lived DbContext."
+          ],
+          code: {
+            file: "Program.cs",
+            content: `// appsettings.json:
+// "ConnectionStrings": {
+//   "Default": "Host=localhost;Port=5432;Database=l3_app;Username=postgres;Password=secret"
+// }
+
+var connStr = builder.Configuration.GetConnectionString("Default");
+builder.Services.AddDbContextFactory<AppDbContext>(opt =>
+    opt.UseNpgsql(connStr));`
+          }
+        }
+      ]
+    },
+    {
+      id: "ef-models-migrations",
+      category: "efcore-postgres",
+      title: "Entities, Relationships & Migrations",
+      summary: "One-to-many relations, Fluent API in OnModelCreating, and PostgreSQL migrations.",
+      sections: [
+        {
+          heading: "Modeling Entities and Relationships",
+          paragraphs: [
+            "EF Core automatically infers primary keys (Id) and foreign keys by convention. Use the Fluent API in OnModelCreating for unique indexes, max lengths, and cascade rules."
+          ],
+          code: {
+            file: "Entities.cs",
+            content: `public class Department
+{
+    public int Id { get; set; }
+    public required string Name { get; set; }
+    public List<Student> Students { get; set; } = [];
+}
+
+public class Student
+{
+    public int Id { get; set; }
+    public required string Name { get; set; }
+    public required string Email { get; set; }
+
+    public int DepartmentId { get; set; }
+    public Department? Department { get; set; }
+}`
+          }
+        },
+        {
+          heading: "Fluent API and Migration Commands",
+          paragraphs: [
+            "Migrations track every PostgreSQL schema change as versioned C# code inside your Git repository."
+          ],
+          code: {
+            file: "Migrations",
+            content: `// Inside AppDbContext.cs
+protected override void OnModelCreating(ModelBuilder modelBuilder)
+{
+    modelBuilder.Entity<Student>(entity =>
+    {
+        entity.HasIndex(s => s.Email).IsUnique();
+        entity.Property(s => s.Name).HasMaxLength(100);
+    });
+}
+
+// In the terminal:
+// dotnet ef migrations add InitialCreate
+// dotnet ef database update`
+          }
+        }
+      ]
+    },
+    {
+      id: "ef-crud-linq",
+      category: "efcore-postgres",
+      title: "LINQ Queries & CRUD Operations",
+      summary: "AsNoTracking, Include joins, SaveChangesAsync, and bulk ExecuteDeleteAsync.",
+      sections: [
+        {
+          heading: "Optimized Reads and Joins",
+          paragraphs: [
+            "Add AsNoTracking() on read-only queries to skip change-tracking overhead. Use Include() to eagerly load related entities via SQL JOIN."
+          ],
+          code: {
+            file: "Queries.cs",
+            content: `// Paginated list with Department join
+var page = await db.Students
+    .AsNoTracking()
+    .Include(s => s.Department)
+    .Where(s => s.Department!.Name == "Computer Science")
+    .OrderBy(s => s.Name)
+    .Skip(0)
+    .Take(20)
+    .ToListAsync();`
+          }
+        },
+        {
+          heading: "Create, Update, and Delete",
+          paragraphs: [
+            "Since EF Core 7+, ExecuteUpdateAsync and ExecuteDeleteAsync run direct SQL UPDATE/DELETE statements without loading entities into memory first."
+          ],
+          code: {
+            file: "Crud.cs",
+            content: `// Create
+db.Students.Add(new Student { Name = "Camille", Email = "c@uga.fr", DepartmentId = 1 });
+await db.SaveChangesAsync();
+
+// Standard Update
+var student = await db.Students.FindAsync(1);
+if (student is not null)
+{
+    student.Name = "Camille Martin";
+    await db.SaveChangesAsync();
+}
+
+// Direct SQL Delete (fast)
+await db.Students
+    .Where(s => s.Id == 1)
+    .ExecuteDeleteAsync();`
+          }
+        }
+      ]
+    },
+    {
+      id: "ef-blazor-integration",
+      category: "efcore-postgres",
+      title: "Connecting Blazor Server to EF Core & PostgreSQL",
+      summary: "Why IDbContextFactory<T> is essential and a full CRUD Razor component.",
+      sections: [
+        {
+          heading: "Avoiding DbContext Concurrency Errors",
+          paragraphs: [
+            "DbContext is not thread-safe. Because a Scoped service in Blazor Server lives for the entire SignalR circuit, sharing one DbContext across overlapping UI events throws an InvalidOperationException.",
+            "The official best practice is to inject IDbContextFactory<AppDbContext> and create a short-lived context (await using var db = ...) per operation."
+          ],
+          code: {
+            file: "StudentsPage.razor",
+            content: `@page "/students"
+@rendermode InteractiveServer
+@inject IDbContextFactory<AppDbContext> DbFactory
+
+<h1>Students</h1>
+
+<input @bind="newName" placeholder="Name" />
+<button @onclick="AddAsync">Add</button>
+
+<ul>
+    @foreach (var s in students)
+    {
+        <li>
+            @s.Name
+            <button @onclick="() => DeleteAsync(s.Id)">×</button>
+        </li>
+    }
+</ul>
+
+@code {
+    private List<Student> students = [];
+    private string newName = "";
+
+    protected override async Task OnInitializedAsync() => await LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        await using var db = await DbFactory.CreateDbContextAsync();
+        students = await db.Students
+            .AsNoTracking()
+            .OrderBy(s => s.Name)
+            .ToListAsync();
+    }
+
+    private async Task AddAsync()
+    {
+        if (string.IsNullOrWhiteSpace(newName)) return;
+        await using var db = await DbFactory.CreateDbContextAsync();
+        db.Students.Add(new Student { Name = newName.Trim(), Email = $"{Guid.NewGuid():N}@ex.com", DepartmentId = 1 });
+        await db.SaveChangesAsync();
+        newName = "";
+        await LoadAsync();
+    }
+
+    private async Task DeleteAsync(int id)
+    {
+        await using var db = await DbFactory.CreateDbContextAsync();
+        await db.Students.Where(s => s.Id == id).ExecuteDeleteAsync();
+        await LoadAsync();
+    }
+}`
+          }
+        }
+      ]
+    },
+    {
+      id: "postgres-perf-security",
+      category: "efcore-postgres",
+      title: "PostgreSQL Indexes, Transactions & Security",
+      summary: "Atomic transactions, parameterized SQL, User Secrets, and production safety.",
+      sections: [
+        {
+          heading: "Transactions and Safe Raw SQL",
+          paragraphs: [
+            "EF Core automatically parameterizes LINQ queries to prevent SQL injection. If you need raw PostgreSQL SQL, use FromSql with an interpolated string: EF Core turns variables into real SQL parameters ($1, $2), never string concatenation."
+          ],
+          code: {
+            file: "Transactions.cs",
+            content: `await using var db = await DbFactory.CreateDbContextAsync();
+await using var tx = await db.Database.BeginTransactionAsync();
+
+try
+{
+    // Multiple atomic database changes
+    await db.SaveChangesAsync();
+    await tx.CommitAsync();
+}
+catch
+{
+    await tx.RollbackAsync();
+    throw;
+}
+
+// Safe parameterized raw PostgreSQL query
+string query = "Alice";
+var results = await db.Students
+    .FromSql($"SELECT * FROM \"Students\" WHERE \"Name\" ILIKE {query}")
+    .ToListAsync();`
+          }
+        },
+        {
+          heading: "Never Commit Database Passwords",
+          paragraphs: [
+            "In local development, store your PostgreSQL connection string with dotnet user-secrets instead of appsettings.json. In production, provide it via environment variables (ConnectionStrings__Default)."
+          ],
+          code: {
+            file: "Terminal",
+            content: `dotnet user-secrets init
+dotnet user-secrets set "ConnectionStrings:Default" "Host=localhost;Database=l3_app;Username=postgres;Password=my_password"`
           }
         }
       ]
