@@ -9,6 +9,7 @@
   };
 
   const siteTitle = document.getElementById("siteTitle");
+  const sidebarHeading = document.getElementById("sidebarHeading");
   const filterInput = document.getElementById("filterInput");
   const lessonNav = document.getElementById("lessonNav");
   const mainContent = document.getElementById("mainContent");
@@ -18,8 +19,10 @@
   const iconSun = document.getElementById("iconSun");
   const iconMoon = document.getElementById("iconMoon");
   const menuToggle = document.getElementById("menuToggle");
+  const menuClose = document.getElementById("menuClose");
   const sidebar = document.getElementById("sidebar");
   const sidebarOverlay = document.getElementById("sidebarOverlay");
+  const themeColorMeta = document.querySelector('meta[name="theme-color"]');
 
   function getContent() {
     return window.CSHARP_CONTENT[state.lang] || window.CSHARP_CONTENT.fr;
@@ -80,18 +83,40 @@
     localStorage.setItem(THEME_KEY, theme);
     iconSun.classList.toggle("hidden", theme !== "dark");
     iconMoon.classList.toggle("hidden", theme === "dark");
+    if (themeColorMeta) {
+      themeColorMeta.setAttribute("content", theme === "dark" ? "#0b0e14" : "#f7f9fc");
+    }
+  }
+
+  function openSidebar() {
+    sidebar.classList.add("open");
+    sidebarOverlay.classList.remove("hidden");
+    requestAnimationFrame(() => sidebarOverlay.classList.add("visible"));
+    document.body.classList.add("drawer-open");
+    menuToggle.setAttribute("aria-expanded", "true");
   }
 
   function closeSidebar() {
     sidebar.classList.remove("open");
-    sidebarOverlay.classList.add("hidden");
+    sidebarOverlay.classList.remove("visible");
+    document.body.classList.remove("drawer-open");
     menuToggle.setAttribute("aria-expanded", "false");
+    setTimeout(() => {
+      if (!sidebar.classList.contains("open")) {
+        sidebarOverlay.classList.add("hidden");
+      }
+    }, 220);
+  }
+
+  function padNum(n) {
+    return String(n).padStart(2, "0");
   }
 
   function renderSidebar() {
     const { categories, lessons, ui } = getContent();
     const q = state.filter.trim().toLowerCase();
 
+    const indexMap = new Map(lessons.map((l, i) => [l.id, i + 1]));
     let html = "";
     let visibleCount = 0;
 
@@ -117,7 +142,8 @@
                 <button class="nav-item ${l.id === state.lessonId ? "active" : ""}"
                         type="button"
                         data-lesson="${l.id}">
-                  ${escapeHtml(l.title)}
+                  <span class="nav-num">${padNum(indexMap.get(l.id))}</span>
+                  <span>${escapeHtml(l.title)}</span>
                 </button>
               `
             )
@@ -130,6 +156,11 @@
       visibleCount > 0
         ? html
         : `<div class="nav-empty">${escapeHtml(ui.noResults)}</div>`;
+
+    const activeBtn = lessonNav.querySelector(".nav-item.active");
+    if (activeBtn) {
+      activeBtn.scrollIntoView({ block: "nearest" });
+    }
   }
 
   function renderLesson() {
@@ -160,32 +191,37 @@
       .join("");
 
     mainContent.innerHTML = `
-      <header class="lesson-header">
-        <div class="lesson-category">${escapeHtml(cat ? cat.label : "")}</div>
-        <h1>${escapeHtml(lesson.title)}</h1>
-        <p class="lesson-summary">${escapeHtml(lesson.summary)}</p>
-      </header>
+      <article class="lesson-article">
+        <header class="lesson-header">
+          <div class="lesson-meta">
+            <span class="lesson-index-pill">${padNum(idx + 1)} / ${padNum(lessons.length)}</span>
+            <span>${escapeHtml(cat ? cat.label : "")}</span>
+          </div>
+          <h1>${escapeHtml(lesson.title)}</h1>
+          <p class="lesson-summary">${escapeHtml(lesson.summary)}</p>
+        </header>
 
-      ${sectionsHtml}
+        ${sectionsHtml}
 
-      <nav class="lesson-pager">
-        ${
-          prev
-            ? `<button class="pager-btn prev" type="button" data-lesson="${prev.id}">
-                 <small>← ${escapeHtml(ui.previous)}</small>
-                 <strong>${escapeHtml(prev.title)}</strong>
-               </button>`
-            : ""
-        }
-        ${
-          next
-            ? `<button class="pager-btn next" type="button" data-lesson="${next.id}">
-                 <small>${escapeHtml(ui.next)} →</small>
-                 <strong>${escapeHtml(next.title)}</strong>
-               </button>`
-            : ""
-        }
-      </nav>
+        <nav class="lesson-pager" aria-label="Pagination">
+          ${
+            prev
+              ? `<button class="pager-btn prev" type="button" data-lesson="${prev.id}">
+                   <small>← ${escapeHtml(ui.previous)}</small>
+                   <strong>${escapeHtml(prev.title)}</strong>
+                 </button>`
+              : ""
+          }
+          ${
+            next
+              ? `<button class="pager-btn next" type="button" data-lesson="${next.id}">
+                   <small>${escapeHtml(ui.next)} →</small>
+                   <strong>${escapeHtml(next.title)}</strong>
+                 </button>`
+              : ""
+          }
+        </nav>
+      </article>
     `;
   }
 
@@ -193,6 +229,9 @@
     const { ui } = getContent();
     document.documentElement.lang = state.lang;
     siteTitle.textContent = ui.siteTitle;
+    if (sidebarHeading) {
+      sidebarHeading.textContent = state.lang === "en" ? "Lessons" : "Leçons";
+    }
     filterInput.placeholder = ui.searchPlaceholder;
     menuToggle.setAttribute("aria-label", ui.menuLabel);
     themeToggle.setAttribute("aria-label", ui.themeLabel);
@@ -234,8 +273,12 @@
       const text = decodeURIComponent(copyBtn.getAttribute("data-copy"));
       const { ui } = getContent();
       navigator.clipboard?.writeText(text).then(() => {
-        copyBtn.textContent = ui.copied;
-        setTimeout(() => (copyBtn.textContent = ui.copy), 1200);
+        copyBtn.textContent = `✓ ${ui.copied}`;
+        copyBtn.classList.add("copied");
+        setTimeout(() => {
+          copyBtn.textContent = ui.copy;
+          copyBtn.classList.remove("copied");
+        }, 1400);
       });
       return;
     }
@@ -265,11 +308,29 @@
   });
 
   menuToggle.addEventListener("click", () => {
-    const isOpen = sidebar.classList.toggle("open");
-    sidebarOverlay.classList.toggle("hidden", !isOpen);
-    menuToggle.setAttribute("aria-expanded", String(isOpen));
+    if (sidebar.classList.contains("open")) closeSidebar();
+    else openSidebar();
   });
+  menuClose.addEventListener("click", closeSidebar);
   sidebarOverlay.addEventListener("click", closeSidebar);
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && sidebar.classList.contains("open")) {
+      closeSidebar();
+      return;
+    }
+    if (document.activeElement === filterInput) return;
+
+    const { lessons } = getContent();
+    const idx = lessons.findIndex((l) => l.id === state.lessonId);
+    if (e.key === "ArrowRight" && e.altKey && idx < lessons.length - 1) {
+      e.preventDefault();
+      openLesson(lessons[idx + 1].id);
+    } else if (e.key === "ArrowLeft" && e.altKey && idx > 0) {
+      e.preventDefault();
+      openLesson(lessons[idx - 1].id);
+    }
+  });
 
   window.addEventListener("hashchange", syncFromHash);
 

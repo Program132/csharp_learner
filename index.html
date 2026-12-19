@@ -2,7 +2,8 @@
 <html lang="fr" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0e14" />
   <title>Apprendre le C#</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -11,55 +12,65 @@
 </head>
 <body>
   <header class="topbar">
-    <div class="topbar-left">
-      <button id="menuToggle" class="icon-btn mobile-only" type="button" aria-label="Menu" aria-expanded="false">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-          <line x1="3" y1="6" x2="21" y2="6"></line>
-          <line x1="3" y1="12" x2="21" y2="12"></line>
-          <line x1="3" y1="18" x2="21" y2="18"></line>
-        </svg>
-      </button>
-      <a href="#intro" class="brand">
-        <span class="brand-badge">C#</span>
-        <strong id="siteTitle">Apprendre le C#</strong>
-      </a>
-    </div>
-
-    <div class="topbar-right">
-      <div class="lang-switch" role="group" aria-label="Language">
-        <button id="langFr" class="lang-btn" type="button" data-lang="fr">FR</button>
-        <button id="langEn" class="lang-btn" type="button" data-lang="en">EN</button>
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <button id="menuToggle" class="icon-btn mobile-only" type="button" aria-label="Menu" aria-expanded="false" aria-controls="sidebar">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="4" y1="7" x2="20" y2="7"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="17" x2="20" y2="17"></line>
+          </svg>
+        </button>
+        <a href="#intro" class="brand" id="brandLink">
+          <span class="brand-badge">C#</span>
+          <strong id="siteTitle">Apprendre le C#</strong>
+        </a>
       </div>
-      <button id="themeToggle" class="icon-btn" type="button" aria-label="Theme">
-        <svg id="iconSun" class="hidden" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="12" cy="12" r="5"></circle>
-          <line x1="12" y1="1" x2="12" y2="3"></line>
-          <line x1="12" y1="21" x2="12" y2="23"></line>
-          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-          <line x1="1" y1="12" x2="3" y2="12"></line>
-          <line x1="21" y1="12" x2="23" y2="12"></line>
-          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-        </svg>
-        <svg id="iconMoon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-        </svg>
-      </button>
+
+      <div class="topbar-right">
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button id="langFr" class="lang-btn" type="button" data-lang="fr">FR</button>
+          <button id="langEn" class="lang-btn" type="button" data-lang="en">EN</button>
+        </div>
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="Theme">
+          <svg id="iconSun" class="hidden" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"></path>
+          </svg>
+          <svg id="iconMoon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
     </div>
   </header>
 
   <div class="layout">
-    <aside id="sidebar" class="sidebar">
-      <div class="sidebar-filter">
-        <input id="filterInput" type="search" placeholder="Filtrer les leçons..." autocomplete="off" />
+    <aside id="sidebar" class="sidebar" aria-label="Navigation">
+      <div class="sidebar-top">
+        <div class="sidebar-mobile-head mobile-only">
+          <span id="sidebarHeading" class="sidebar-mobile-title">Leçons</span>
+          <button id="menuClose" class="icon-btn" type="button" aria-label="Fermer">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+        <div class="search-wrap">
+          <svg class="search-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+          </svg>
+          <input id="filterInput" type="search" placeholder="Filtrer les leçons..." autocomplete="off" />
+        </div>
       </div>
       <nav id="lessonNav" class="lesson-nav"></nav>
     </aside>
 
-    <div id="sidebarOverlay" class="sidebar-overlay hidden"></div>
+    <div id="sidebarOverlay" class="sidebar-overlay hidden" aria-hidden="true"></div>
 
-    <main id="mainContent" class="main-content"></main>
+    <main id="mainContent" class="main-content" tabindex="-1"></main>
   </div>
 
   <script src="lessons-fr.js"></script>
